@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+for(const name of ['template-data.js','diagram.js','offline.js'])vm.runInThisContext(fs.readFileSync(path.join(root,'static',name),'utf8'));
+const png=fs.readFileSync(path.join(root,'static/brand-bi.png'));
+const image={name:'구성도 시험 이미지.png',mime:'image/png',width:png.readUInt32BE(16),height:png.readUInt32BE(20),base64:png.toString('base64')};
+assert.equal(GwangjinDiagram.validate(null),null);
+assert.equal(GwangjinDiagram.validate(image).width,image.width);
+for(const bad of [{...image,mime:'application/pdf'},{...image,base64:'broken'},{...image,width:1},{...image,height:0}])assert.throws(()=>GwangjinDiagram.validate(bad));
+const payload=JSON.parse(fs.readFileSync(path.join(root,'검증자료/offline-test/case-0.json'),'utf8'));
+payload.form.officer='담당자 입력시험';payload.form.phone='02-450-1234';payload.form.diagram=image;
+fs.writeFileSync(path.join(root,'검증자료/구성도_첨부_검증.hwpx'),GwangjinOffline.documentBytes(payload));
+fs.writeFileSync(path.join(root,'검증자료/구성도_첨부_검증.json'),JSON.stringify(payload));
+const noImage=structuredClone(payload);noImage.form.diagram=null;
+fs.writeFileSync(path.join(root,'검증자료/담당자_입력_검증.hwpx'),GwangjinOffline.documentBytes(noImage));
+const broken=structuredClone(payload);broken.form.diagram.width=1;assert.throws(()=>GwangjinOffline.documentBytes(broken));
+console.log('Diagram validation, officer fields and HWPX generation passed.');
