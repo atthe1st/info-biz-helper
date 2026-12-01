@@ -42,6 +42,10 @@ def build():
             code = "document.addEventListener('DOMContentLoaded',()=>{\n"+code+"\n});"
         html = html.replace(f'<script src="./{name}" defer></script>','<script>\n'+code+'\n</script>')
     (ROOT/'광진구_정보화사업_관리_도우미.html').write_text(html,encoding='utf-8')
+    pages = ROOT/'docs'
+    pages.mkdir(exist_ok=True)
+    (pages/'index.html').write_text(html,encoding='utf-8')
+    (pages/'.nojekyll').write_text('',encoding='utf-8')
     print('독립 실행 HTML 생성 완료')
 
 if __name__=='__main__':
