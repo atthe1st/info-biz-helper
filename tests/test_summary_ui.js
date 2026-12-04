@@ -60,6 +60,17 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   assert.equal(downloads,count+1);
   await run("act('preview-review')");
   assert.equal(elements['#main'].attributes['data-preview-view'],'review');
+  const guideMessages=[];ctx.window.alert=message=>guideMessages.push(message);
+  const initialData=run('JSON.stringify('+({budget:'state',sw:'swState',consult:'consultState'}[work])+')');
+  assert.ok(elements['#steps'].innerHTML.includes('aria-disabled="true"'));
+  assert.ok(!elements['#steps'].innerHTML.includes(' disabled'));
+  const clickStep=index=>events.click({target:{closest(){return {dataset:work==='budget'?{step:String(index)}:work==='sw'?{swAction:'step',index:String(index)}:{consultAction:'step',index:String(index)}};}}});
+  for(let index=0;index<(work==='budget'?5:3);index++)clickStep(index);
+  await run("act('step-guide')");
+  assert.equal(guideMessages.length,work==='budget'?6:4);
+  assert.ok(guideMessages.every(message=>message.includes('하단 사업 정보를 먼저 입력')&&message.includes(work==='sw'?'과업 확인하기':'대상 확인하기')));
+  assert.equal(run('JSON.stringify('+({budget:'state',sw:'swState',consult:'consultState'}[work])+')'),initialData);
+
   const beforeNeutralClick=elements['#app'].innerHTML;
   events.click({target:{closest(selector){return selector.split(',').includes('[data-work]')?{dataset:{work}}:null;}}});
   assert.equal(elements['#app'].innerHTML,beforeNeutralClick,'본문 클릭이 업무 탭 전환으로 처리되면 안 됩니다.');
@@ -74,6 +85,10 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   assert.equal(run(key+'.basic.name'),name);
   await run("act('preview-review')");assert.equal(run(key+'.basic.name'),name);
   await submit();assert.equal(run(key+'.step'),1);
+  const guideCount=guideMessages.length;clickStep(2);assert.equal(guideMessages.length,guideCount+1);assert.equal(run(key+'.step'),1);
+  clickStep(0);assert.equal(run(key+'.step'),0);assert.equal(guideMessages.length,guideCount+1);
+  await submit();assert.equal(run(key+'.step'),1);
+
   await submit();assert.equal(run(key+'.step'),1);
   run(key+'.answers.confirmed=true');await submit();assert.equal(run(key+'.step'),2);
   assert.equal(run(key+'.result.status'),'target');

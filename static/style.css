@@ -362,3 +362,6 @@ a.button.summary-download{text-decoration:none}
 .preparation-file>div{min-width:0}.preparation-file .hint{margin-bottom:0}
 .preparation-file>.button{justify-self:end;white-space:nowrap;text-decoration:none}
 @media(max-width:700px){.preparation-file{grid-template-columns:1fr;gap:10px}.preparation-file>.button{width:100%;white-space:normal;justify-self:stretch}}
+
+.sidebar .sidebar-sub{background:transparent;border:0;padding:0;text-align:left}
+.step[aria-disabled=true]{opacity:1;cursor:help}
