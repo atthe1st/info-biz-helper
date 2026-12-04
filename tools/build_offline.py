@@ -17,7 +17,7 @@ def build():
     sw_forms = {}
     for key, filename, name, mime in [
         ('request','sw-review-request.hwpx','붙임2_과업내용(확정_변경) 심의요청서.hwpx','application/hwp+zip'),
-        ('impact','sw-impact-assessment.hwp','붙임3_소프트웨어사업 영향평가 결과서.hwp','application/x-hwp'),
+        ('impact','sw-impact-assessment.hwpx','붙임3_소프트웨어사업 영향평가 결과서.hwpx','application/hwp+zip'),
     ]:
         sw_forms[key] = {'name':name,'mime':mime,'base64':base64.b64encode((ROOT/'assets'/filename).read_bytes()).decode('ascii')}
     data += 'globalThis.GWANGJIN_SW_FORMS = '+json.dumps(sw_forms,ensure_ascii=True,separators=(',',':'))+';\n'

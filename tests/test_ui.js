@@ -81,7 +81,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  await run("swAction('download-form','request')");await run("swAction('download-form','impact')");
  assert.equal(run('JSON.stringify(swState)'),initialSW);assert.equal(run('swState.step'),0);
  assert.ok(Buffer.from(await savedBlobs[0].arrayBuffer()).equals(fs.readFileSync(path.join(root,'assets/sw-review-request.hwpx'))));
- assert.ok(Buffer.from(await savedBlobs[1].arrayBuffer()).equals(fs.readFileSync(path.join(root,'assets/sw-impact-assessment.hwp'))));
+ assert.ok(Buffer.from(await savedBlobs[1].arrayBuffer()).equals(fs.readFileSync(path.join(root,'assets/sw-impact-assessment.hwpx'))));
  downloads=0;savedBlobs.length=0;savedNames.length=0;
 
  await run("act('preview-review')");
@@ -96,10 +96,10 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  await run("swAction('download-form','impact')");
  assert.equal(downloads,2);assert.equal(run('JSON.stringify(swState)'),swSnapshot);
  assert.equal(savedNames[0],'붙임2_과업내용(확정_변경) 심의요청서.hwpx');
- assert.equal(savedNames[1],'붙임3_소프트웨어사업 영향평가 결과서.hwp');
- assert.equal(savedBlobs[0].type,'application/hwp+zip');assert.equal(savedBlobs[1].type,'application/x-hwp');
+ assert.equal(savedNames[1],'붙임3_소프트웨어사업 영향평가 결과서.hwpx');
+ assert.equal(savedBlobs[0].type,'application/hwp+zip');assert.equal(savedBlobs[1].type,'application/hwp+zip');
  assert.ok(Buffer.from(await savedBlobs[0].arrayBuffer()).equals(fs.readFileSync(path.join(root,'assets/sw-review-request.hwpx'))));
- assert.ok(Buffer.from(await savedBlobs[1].arrayBuffer()).equals(fs.readFileSync(path.join(root,'assets/sw-impact-assessment.hwp'))));
+ assert.ok(Buffer.from(await savedBlobs[1].arrayBuffer()).equals(fs.readFileSync(path.join(root,'assets/sw-impact-assessment.hwpx'))));
 
  await run("swAction('after')");assert.equal(run('swState.step'),0);
  assert.ok(elements['#app'].innerHTML.includes('계약 후 과업내용 변경'));assert.ok(!elements['#app'].innerHTML.includes('id="sw-wizard"'));
