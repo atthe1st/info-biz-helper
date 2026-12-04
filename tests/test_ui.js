@@ -57,7 +57,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  appEvents['app:change']({target:{type:'checkbox',checked:true,dataset:{consultField:'answers.confirmed'}}});
  await submit();assert.equal(run('consultState.step'),2);assert.equal(run('consultState.result.status'),'target');
  assert.ok(elements['#app'].innerHTML.includes('사전협의 신청 대상입니다'));
- assert.ok(elements['#app'].innerHTML.includes('신청 준비 및 양식 다운로드'));
+ assert.ok(elements['#app'].innerHTML.includes('준비 서류 및 양식 다운로드'));
  await run("consultAction('followup')");assert.equal(run('consultState.step'),0);
  assert.ok(elements['#app'].innerHTML.includes('기존 사전협의 후 변경·재신청'));assert.ok(!elements['#app'].innerHTML.includes('id="consult-wizard"'));
  await run("consultAction('application')");assert.ok(elements['#app'].innerHTML.includes('id="consult-wizard"'));
@@ -90,7 +90,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  appEvents['app:change']({target:{type:'checkbox',checked:true,dataset:{swField:'answers.confirmed'}}});
  await submit();assert.equal(run('swState.step'),2);assert.equal(run('swState.result.status'),'target');
  assert.ok(elements['#app'].innerHTML.includes('발주 전 과업심의 대상입니다'));
- assert.ok(elements['#app'].innerHTML.includes('최종 확인 후 양식 다운로드'));
+ assert.ok(elements['#app'].innerHTML.includes('준비 서류 및 양식 다운로드'));
  const swSnapshot=run('JSON.stringify(swState)');
  await run("swAction('download-form','request')");
  await run("swAction('download-form','impact')");
@@ -161,7 +161,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  await run("act('preview-review')");
  run('swState=GwangjinSW.initial();swState.basic={name:"단순 장비 구매",description:"SW 과업 없는 장비 도입",amount:""};swState.answers={phase:"before",scope:"yes",kinds:["hardware"],confirmed:true};swState.step=1');
  await submit();assert.equal(run('swState.result.status'),'excluded');
- assert.ok(!elements['#app'].innerHTML.includes('최종 확인 후 양식 다운로드'));
+ assert.ok(!elements['#app'].innerHTML.includes('준비 서류 및 양식 다운로드'));
  // 요약은 검토 진행 중에도 열 수 있고 원본 양식을 받을 수 있어야 한다.
  assert.ok(elements['#app'].innerHTML.includes('data-action="preview-summary"'));
  assert.ok(elements['#app'].innerHTML.includes('aria-label="대상 검토"'));

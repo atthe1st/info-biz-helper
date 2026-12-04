@@ -353,3 +353,12 @@ a.button.summary-download{text-decoration:none}
  .sw-form-file{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
  .sw-form-file>.button{justify-self:end;white-space:nowrap}
 }
+
+/* 제출 서류는 준비·다운로드 여부와 관계없이 한 번호 목록으로 안내 */
+.preparation-files{list-style:decimal;padding-left:26px;margin:18px 0 0}
+.preparation-files>li{padding:15px 0 15px 5px;border-top:1px solid var(--line)}
+.preparation-files>li::marker{font-weight:700;color:var(--navy)}
+.preparation-file{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px}
+.preparation-file>div{min-width:0}.preparation-file .hint{margin-bottom:0}
+.preparation-file>.button{justify-self:end;white-space:nowrap;text-decoration:none}
+@media(max-width:700px){.preparation-file{grid-template-columns:1fr;gap:10px}.preparation-file>.button{width:100%;white-space:normal;justify-self:stretch}}

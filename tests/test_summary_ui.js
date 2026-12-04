@@ -77,6 +77,12 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   await submit();assert.equal(run(key+'.step'),1);
   run(key+'.answers.confirmed=true');await submit();assert.equal(run(key+'.step'),2);
   assert.equal(run(key+'.result.status'),'target');
+  assert.ok(elements['#app'].innerHTML.includes('준비 서류 및 양식 다운로드'));
+  const prepared=elements['#app'].innerHTML.match(/<ol class="preparation-files">([\s\S]*?)<\/ol>/)[1];
+  const expectedFiles=work==='budget'?['예산타당성 검토요청서','사업계획서 또는 사업설명서','세부산출내역']:work==='sw'?['과업내용(확정·변경) 심의요청서','제안요청서 또는 과업지시서','예산산출내역서','소프트웨어사업 영향평가 결과서','기타 심의에 필요한 자료']:['사업계획서','제안요청서 또는 과업지시서','사전협의신청서','자체검토결과서','적정사업기간 종합산정서','클라우드이용 검토서'];
+  assert.equal((prepared.match(/<li>/g)||[]).length,expectedFiles.length);
+  let position=-1;for(const label of expectedFiles){const found=prepared.indexOf('<strong>'+label+'</strong>');assert.ok(found>position);position=found;}
+
   if(work==='budget'){await run("act('write')");assert.equal(run('state.step'),3);assert.ok(elements['#app'].innerHTML.includes('request-paper'));}
   const snapshot=run('JSON.stringify('+key+')');
   await run("act('preview-summary')");await run("act('preview-review')");
