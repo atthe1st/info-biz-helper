@@ -347,3 +347,9 @@ a.button.summary-download{text-decoration:none}
  .work-tabs>button{flex:0 0 auto;min-width:190px;min-height:48px;white-space:nowrap;padding:11px 14px}
  .preview-views button{width:auto}
 }
+
+/* 다운로드 설명의 길이와 관계없이 두 양식 버튼을 오른쪽에 정렬 */
+@media(min-width:701px){
+ .sw-form-file{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .sw-form-file>.button{justify-self:end;white-space:nowrap}
+}
