@@ -51,6 +51,8 @@ class Handler(BaseHTTPRequestHandler):
                  '/consult-review.js':('consult-review.js','text/javascript; charset=utf-8'),
                  '/brand-bi.png':('brand-bi.png','image/png'),
                  '/favicon.svg':('favicon.svg','image/svg+xml'),
+                 '/fonts/black-han-sans.ttf':('fonts/black-han-sans.ttf','font/ttf'),
+                 '/fonts/OFL-BlackHanSans.txt':('fonts/OFL-BlackHanSans.txt','text/plain; charset=utf-8'),
                  '/template-data.js':('template-data.js','text/javascript; charset=utf-8'),
                  '/style.css':('style.css','text/css; charset=utf-8')}
         if path == '/api/config':

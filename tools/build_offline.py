@@ -36,7 +36,10 @@ def build():
     html = html.replace('href="./favicon.svg"', 'href="data:image/svg+xml;base64,'+favicon_data+'"')
     bi_data = base64.b64encode((ROOT/'static/brand-bi.png').read_bytes()).decode('ascii')
     html = html.replace('src="./brand-bi.png"', 'src="data:image/png;base64,'+bi_data+'"')
-    html = html.replace('<link rel="stylesheet" href="./style.css">','<style>\n'+(ROOT/'static/style.css').read_text(encoding='utf-8')+'\n</style>')
+    css = (ROOT/'static/style.css').read_text(encoding='utf-8')
+    title_font = base64.b64encode((ROOT/'static/fonts/black-han-sans.ttf').read_bytes()).decode('ascii')
+    css = css.replace("./fonts/black-han-sans.ttf", 'data:font/ttf;base64,'+title_font)
+    html = html.replace('<link rel="stylesheet" href="./style.css">','<style>\n'+css+'\n</style>')
     for name in ['template-data.js','diagram.js','offline.js','request-form.js','sw-review.js','consultation.js','consult-review.js','app.js']:
         code = (ROOT/'static'/name).read_text(encoding='utf-8').replace('</script','<\\/script')
         # defer는 외부 스크립트에만 적용되므로 DOMContentLoaded 시점에 본문 실행.
