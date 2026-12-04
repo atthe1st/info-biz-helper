@@ -32,6 +32,8 @@ def build():
     data += 'globalThis.GWANGJIN_CONSULT_FORMS = '+json.dumps(consult_forms,ensure_ascii=True,separators=(',',':'))+';\n'
     (ROOT/'static/template-data.js').write_text(data,encoding='utf-8')
     html = (ROOT/'static/index.html').read_text(encoding='utf-8')
+    favicon_data = base64.b64encode((ROOT/'static/favicon.svg').read_bytes()).decode('ascii')
+    html = html.replace('href="./favicon.svg"', 'href="data:image/svg+xml;base64,'+favicon_data+'"')
     bi_data = base64.b64encode((ROOT/'static/brand-bi.png').read_bytes()).decode('ascii')
     html = html.replace('src="./brand-bi.png"', 'src="data:image/png;base64,'+bi_data+'"')
     html = html.replace('<link rel="stylesheet" href="./style.css">','<style>\n'+(ROOT/'static/style.css').read_text(encoding='utf-8')+'\n</style>')
@@ -45,6 +47,7 @@ def build():
     pages = ROOT/'docs'
     pages.mkdir(exist_ok=True)
     (pages/'index.html').write_text(html,encoding='utf-8')
+    (pages/'favicon.svg').write_bytes((ROOT/'static/favicon.svg').read_bytes())
     (pages/'.nojekyll').write_text('',encoding='utf-8')
     print('독립 실행 HTML 생성 완료')
 

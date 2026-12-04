@@ -50,6 +50,7 @@ class Handler(BaseHTTPRequestHandler):
                  '/consultation.js':('consultation.js','text/javascript; charset=utf-8'),
                  '/consult-review.js':('consult-review.js','text/javascript; charset=utf-8'),
                  '/brand-bi.png':('brand-bi.png','image/png'),
+                 '/favicon.svg':('favicon.svg','image/svg+xml'),
                  '/template-data.js':('template-data.js','text/javascript; charset=utf-8'),
                  '/style.css':('style.css','text/css; charset=utf-8')}
         if path == '/api/config':
