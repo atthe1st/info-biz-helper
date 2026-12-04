@@ -28,12 +28,23 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   assert.equal(elements['#main'].attributes['data-preview-view'],'files');
   assert.ok(elements['#app'].innerHTML.includes('제출서류 검수(추가중)'));
   assert.ok(elements['#app'].innerHTML.includes('data-review-file-input="true"'));
+  assert.ok(elements['#app'].innerHTML.includes('준비할 제출서류'));
+  const reviewDocs=elements['#app'].innerHTML.match(/class="review-required-list">([\s\S]*?)<\/div><\/section>/)[1];
+  const docLabels=work==='budget'?['예산타당성 검토요청서','사업계획서 또는 사업설명서','세부산출내역']:work==='sw'?['과업내용 확정 심의요청서','제안요청서 또는 과업지시서','예산산출내역서','SW사업 영향평가 결과서','기타 심의에 필요한 자료']:['사업계획서','제안요청서(과업지시서)','사전협의신청서','자체검토결과서','적정사업기간 종합산정서','클라우드이용 검토서'];
+  assert.equal((reviewDocs.match(/<li>/g)||[]).length,docLabels.length);
+  let previousDoc=-1;for(const label of docLabels){const found=reviewDocs.indexOf(label);assert.ok(found>previousDoc);previousDoc=found;}
+  assert.ok(reviewDocs.includes('다운로드'));
+  const visibleSelection=()=>elements['#app'].innerHTML.match(/id="review-selection-status"[^>]*>([\s\S]*?)<\/span>/)[1];
+  assert.equal(visibleSelection(),'선택한 파일 없음');
+
   assert.ok(elements['#app'].innerHTML.includes('서버나 외부 AI로 전송되지'));
   const file=name=>({name,size:2048,lastModified:1,arrayBuffer(){throw Error('File contents must not be read.');},text(){throw Error('File contents must not be read.');}});
   const selectedFile=file(work+'-검토요청서.hwpx');
   run('window.scrollY=480');
   appEvents['app:change']({target:{dataset:{reviewFileInput:'true'},files:[selectedFile,file('<예시>.PDF'),file('구형양식.hwp'),{name:'빈파일.pdf',size:0}]}});
   assert.equal(run('window.scrollY'),480);
+  assert.equal(visibleSelection(),'2개 선택됨');
+  assert.ok(!elements['#app'].innerHTML.includes('선택한 파일 없음'));
   assert.equal((elements['#app'].innerHTML.match(/class="review-file-item"/g)||[]).length,2);
   assert.ok(elements['#app'].innerHTML.includes('&lt;예시&gt;.PDF'));
   assert.ok(!elements['#app'].innerHTML.includes('<예시>.PDF'));
@@ -47,7 +58,9 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   const removeId=elements['#app'].innerHTML.match(/data-action="review-remove-file" data-index="(\d+)"/)[1];
   await run("act('review-remove-file',"+removeId+")");
   assert.equal((elements['#app'].innerHTML.match(/class="review-file-item"/g)||[]).length,1);
+  assert.ok(visibleSelection().startsWith('1개 선택됨 · '));
   await run("act('review-clear-files')");assert.ok(elements['#app'].innerHTML.includes('아직 선택한 파일이 없습니다.'));
+  assert.equal(visibleSelection(),'선택한 파일 없음');
   await run("act('preview-summary')");
 
   assert.ok(elements['#app'].innerHTML.includes('우리 사업도 검토 대상일까요?'));

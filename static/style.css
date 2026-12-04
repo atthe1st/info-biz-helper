@@ -494,3 +494,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .review-unavailable{border-top:1px solid var(--line);margin-top:16px;padding-top:18px}
 .review-unavailable .button:disabled{cursor:not-allowed}
 @media(max-width:760px){.preview-views{flex-wrap:nowrap;gap:6px}.preview-views button{flex:1;min-width:0;padding:10px 6px;font-size:.875rem;white-space:normal;word-break:keep-all}.document-picker{padding:14px}}
+
+/* 파일 선택 상태는 누적 목록을 기준으로 표시하여 브라우저 기본 문구와의 모순 방지 */
+.file-picker-control{position:relative;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:white;border:1px solid #bac9d5;border-radius:8px;padding:12px}
+.file-picker-control .file-picker-input{position:absolute;width:1px;height:1px;min-height:0;max-width:1px;padding:0;border:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.file-add-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.file-picker-input:focus-visible+.file-add-label{outline:3px solid #2488d5;outline-offset:3px}
+.file-selection-status{min-width:0;flex:1 1 180px;overflow-wrap:anywhere;font-size:.9375rem;color:var(--navy)}
+.review-required-docs{margin-top:20px;border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:#f8fafc}
+.review-required-docs h3{font-size:1.05rem;margin:0 0 12px}
+.review-required-list ol{margin:0;padding-left:23px;list-style:decimal}
+.review-required-list li{padding:5px 0;line-height:1.6}
+.review-required-list li::marker{font-weight:700}
+.review-required-list .hint{margin-bottom:0}
+@media(max-width:600px){.review-required-docs{padding:15px}.file-picker-control{padding:10px}.file-selection-status{flex-basis:100%}}
