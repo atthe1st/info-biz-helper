@@ -23,6 +23,33 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   await run("act('switch-work','"+work+"')");
   assert.equal(elements['#main'].attributes['data-preview-view'],'summary');
   assert.ok(!elements['#app'].innerHTML.includes('<form'));
+  const wizardKey={budget:'state',sw:'swState',consult:'consultState'}[work],wizardBeforeFiles=run('JSON.stringify('+wizardKey+')');
+  await run("act('preview-files')");
+  assert.equal(elements['#main'].attributes['data-preview-view'],'files');
+  assert.ok(elements['#app'].innerHTML.includes('제출서류 검수(추가중)'));
+  assert.ok(elements['#app'].innerHTML.includes('data-review-file-input="true"'));
+  assert.ok(elements['#app'].innerHTML.includes('서버나 외부 AI로 전송되지'));
+  const file=name=>({name,size:2048,lastModified:1,arrayBuffer(){throw Error('File contents must not be read.');},text(){throw Error('File contents must not be read.');}});
+  const selectedFile=file(work+'-검토요청서.hwpx');
+  run('window.scrollY=480');
+  appEvents['app:change']({target:{dataset:{reviewFileInput:'true'},files:[selectedFile,file('<예시>.PDF'),file('구형양식.hwp'),{name:'빈파일.pdf',size:0}]}});
+  assert.equal(run('window.scrollY'),480);
+  assert.equal((elements['#app'].innerHTML.match(/class="review-file-item"/g)||[]).length,2);
+  assert.ok(elements['#app'].innerHTML.includes('&lt;예시&gt;.PDF'));
+  assert.ok(!elements['#app'].innerHTML.includes('<예시>.PDF'));
+  assert.ok(elements['#app'].innerHTML.includes('HWPX 또는 PDF 파일을 선택'));
+  assert.ok(elements['#app'].innerHTML.includes('비어 있거나 확인할 수 없는 파일'));
+  appEvents['app:change']({target:{dataset:{reviewFileInput:'true'},files:[selectedFile]}});
+  assert.equal((elements['#app'].innerHTML.match(/class="review-file-item"/g)||[]).length,2);
+  await run("act('preview-summary')");await run("act('preview-files')");
+  assert.equal((elements['#app'].innerHTML.match(/class="review-file-item"/g)||[]).length,2);
+  assert.equal(run('JSON.stringify('+wizardKey+')'),wizardBeforeFiles);
+  const removeId=elements['#app'].innerHTML.match(/data-action="review-remove-file" data-index="(\d+)"/)[1];
+  await run("act('review-remove-file',"+removeId+")");
+  assert.equal((elements['#app'].innerHTML.match(/class="review-file-item"/g)||[]).length,1);
+  await run("act('review-clear-files')");assert.ok(elements['#app'].innerHTML.includes('아직 선택한 파일이 없습니다.'));
+  await run("act('preview-summary')");
+
   assert.ok(elements['#app'].innerHTML.includes('우리 사업도 검토 대상일까요?'));
   // 본문 항목과 다운로드가 요약 화면에 그대로 있어야 한다.
   for(const label of ['검토시기','검토대상','제출서류'])assert.ok(elements['#app'].innerHTML.includes('<dt>'+label+'</dt>'));
@@ -100,6 +127,14 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   await run("act('preview-summary')");await run("act('preview-review')");
   assert.equal(run('JSON.stringify('+key+')'),snapshot);
  }
+ await run("act('switch-work','budget')");await run("act('preview-files')");
+ appEvents['app:change']({target:{dataset:{reviewFileInput:'true'},files:[{name:'예산전용.hwpx',size:1024}]}});
+ await run("act('switch-work','sw')");await run("act('preview-files')");
+ assert.ok(!elements['#app'].innerHTML.includes('예산전용.hwpx'));
+ appEvents['app:change']({target:{dataset:{reviewFileInput:'true'},files:[{name:'과업전용.pdf',size:1024}]}});
+ await run("act('switch-work','budget')");await run("act('preview-files')");
+ assert.ok(elements['#app'].innerHTML.includes('예산전용.hwpx'));
+ assert.ok(!elements['#app'].innerHTML.includes('과업전용.pdf'));
  assert.equal(fetches,0);
  console.log('Summary-first UI: all 3 summary defaults, downloads, review entry, scroll preservation, retained inputs, required confirmation and classification passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
