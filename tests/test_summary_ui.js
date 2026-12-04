@@ -6,7 +6,7 @@ assert.ok(!/<script\s+src=/.test(html));assert.ok(!/<link\s+rel="stylesheet"/.te
 let downloads=0,fetches=0;const savedBlobs=[],savedNames=[];
 const events={},appEvents={};
 const element=(id)=>({id,innerHTML:'',attributes:{},setAttribute(k,v){this.attributes[k]=v;},focus(){},addEventListener(type,fn){(id==='app'?appEvents:events)[id+':'+type]=fn;},classList:{toggle(){}}});
-const elements=Object.fromEntries(['app','steps','main','reset','tab-budget','tab-sw','tab-consult','sidebar-title','sidebar-sub','current-work-label','budget-side-note'].map(id=>['#'+id,element(id)]));
+const elements=Object.fromEntries(['app','steps','main','reset','tab-budget','tab-sw','tab-consult','sidebar-title','sidebar-sub','current-work-label','budget-side-note','progress-hint'].map(id=>['#'+id,element(id)]));
 const document={querySelector(s){if(elements[s])return elements[s];if(elements['#app'].innerHTML.includes(`id="${s.slice(1)}"`))return element(s.slice(1));return null;},querySelectorAll(){return [];},addEventListener(type,fn){events[type]=fn;},createElement(){return {click(){downloads++;savedNames.push(this.download);},remove(){}};},body:{append(){}},activeElement:null};
 const ctx=vm.createContext({document,window:{location:{protocol:'file:'},scrollX:0,scrollY:0,scrollTo({top=this.scrollY,left=this.scrollX}){this.scrollY=top;this.scrollX=left;},addEventListener(){}},console,TextEncoder,TextDecoder,Blob,atob,Intl,URL:{createObjectURL(blob){savedBlobs.push(blob);return 'blob:example';},revokeObjectURL(){}},setTimeout(){return 1;},clearTimeout(){},confirm(){return true;},fetch(){fetches++;throw Error('Network must not be called.');}});
 for(const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g)){
@@ -60,16 +60,13 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   assert.equal(downloads,count+1);
   await run("act('preview-review')");
   assert.equal(elements['#main'].attributes['data-preview-view'],'review');
-  const guideMessages=[];ctx.window.alert=message=>guideMessages.push(message);
-  const initialData=run('JSON.stringify('+({budget:'state',sw:'swState',consult:'consultState'}[work])+')');
-  assert.ok(elements['#steps'].innerHTML.includes('aria-disabled="true"'));
-  assert.ok(!elements['#steps'].innerHTML.includes(' disabled'));
-  const clickStep=index=>events.click({target:{closest(){return {dataset:work==='budget'?{step:String(index)}:work==='sw'?{swAction:'step',index:String(index)}:{consultAction:'step',index:String(index)}};}}});
-  for(let index=0;index<(work==='budget'?5:3);index++)clickStep(index);
-  await run("act('step-guide')");
-  assert.equal(guideMessages.length,work==='budget'?6:4);
-  assert.ok(guideMessages.every(message=>message.includes('하단 사업 정보를 먼저 입력')&&message.includes(work==='sw'?'과업 확인하기':'대상 확인하기')));
-  assert.equal(run('JSON.stringify('+({budget:'state',sw:'swState',consult:'consultState'}[work])+')'),initialData);
+  const progressMarkup=elements['#steps'].innerHTML;
+  assert.ok(!progressMarkup.includes('<button'));
+  assert.ok(!progressMarkup.includes('data-step='));
+  assert.ok(!progressMarkup.includes('data-sw-action='));
+  assert.equal((progressMarkup.match(/<li /g)||[]).length,work==='budget'?5:3);
+  assert.equal((progressMarkup.match(/aria-current="step"/g)||[]).length,1);
+  assert.ok(elements['#progress-hint'].textContent.includes(work==='sw'?'과업 확인하기':'대상 확인하기'));
 
   const beforeNeutralClick=elements['#app'].innerHTML;
   events.click({target:{closest(selector){return selector.split(',').includes('[data-work]')?{dataset:{work}}:null;}}});
@@ -85,9 +82,9 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   assert.equal(run(key+'.basic.name'),name);
   await run("act('preview-review')");assert.equal(run(key+'.basic.name'),name);
   await submit();assert.equal(run(key+'.step'),1);
-  const guideCount=guideMessages.length;clickStep(2);assert.equal(guideMessages.length,guideCount+1);assert.equal(run(key+'.step'),1);
-  clickStep(0);assert.equal(run(key+'.step'),0);assert.equal(guideMessages.length,guideCount+1);
-  await submit();assert.equal(run(key+'.step'),1);
+  assert.ok(elements['#steps'].innerHTML.includes('progress-step done'));
+  assert.ok(elements['#steps'].innerHTML.includes('aria-current="step"'));
+
 
   await submit();assert.equal(run(key+'.step'),1);
   run(key+'.answers.confirmed=true');await submit();assert.equal(run(key+'.step'),2);

@@ -364,4 +364,16 @@ a.button.summary-download{text-decoration:none}
 @media(max-width:700px){.preparation-file{grid-template-columns:1fr;gap:10px}.preparation-file>.button{width:100%;white-space:normal;justify-self:stretch}}
 
 .sidebar .sidebar-sub{background:transparent;border:0;padding:0;text-align:left}
-.step[aria-disabled=true]{opacity:1;cursor:help}
+
+/* 진행 단계는 누르는 메뉴가 아닌 읽기 전용 연결선 표시 */
+.sidebar{flex-wrap:wrap}
+#steps{list-style:none;margin:0;padding:5px 0;gap:0}
+.progress-step{display:flex;align-items:center;flex:1;min-width:max-content;padding:4px 0;gap:8px;background:transparent;color:var(--muted);cursor:default;font-size:.9375rem}
+.progress-step:not(:last-child)::after{content:"";height:1px;background:#cad5df;flex:1;min-width:18px;margin:0 12px}
+.progress-step .step-num{display:grid;width:26px;height:26px;background:white;border:1px solid #becbd6;color:var(--muted)}
+.progress-step.active .step-num{background:var(--navy);border-color:var(--navy);color:white}
+.progress-step.active .progress-label{font-weight:700;color:var(--navy)}
+.progress-step.done .step-num{background:var(--mint);border-color:#9bcbbb;color:var(--green)}
+.progress-step.done .progress-label{color:var(--green)}
+.progress-hint{flex:1 1 100%;order:4;margin:0;color:var(--muted);font-size:.875rem;line-height:1.5}
+@media(max-width:760px){.progress-step{flex:0 0 auto}.progress-step:not(:last-child)::after{min-width:20px;margin:0 10px}.progress-hint{font-size:.875rem}}
