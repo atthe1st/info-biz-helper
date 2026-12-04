@@ -492,7 +492,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .review-file-item>div{min-width:0}.review-file-item strong{overflow-wrap:anywhere}.review-file-item .button{flex-shrink:0}
 .review-empty{color:var(--muted);padding:20px 0}
 .review-unavailable{border-top:1px solid var(--line);margin-top:16px;padding-top:18px}
-.review-unavailable .button:disabled{cursor:not-allowed}
+.review-unavailable .button:disabled{background:#b45309;border-color:#b45309;color:#fff;opacity:1;cursor:not-allowed}
 @media(max-width:760px){.preview-views{flex-wrap:nowrap;gap:6px}.preview-views button{flex:1;min-width:0;padding:10px 6px;font-size:.875rem;white-space:normal;word-break:keep-all}.document-picker{padding:14px}}
 
 /* 파일 선택 상태는 누적 목록을 기준으로 표시하여 브라우저 기본 문구와의 모순 방지 */
