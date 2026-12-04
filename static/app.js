@@ -116,10 +116,12 @@ function workPage(html,stage){
  const overview=match[0].replace(/aria-labelledby="[^"]*"/,'aria-label="업무 요약"').replace(/<div class="intro-heading">[\s\S]*?<\/div>/,'');
  const references=[...source.replace(match[0],'').matchAll(/<details\b[\s\S]*?<\/details>/g)].map(m=>m[0]).join('');
  $('#main').setAttribute('data-preview-view',previewView);
- const title='<header class="work-page-heading"><h1>'+esc(workLabels[activeWork])+'</h1><p>정보화사업 추진에 필요한 안내와 대상 검토를 한곳에서 확인하세요.</p></header>';
+ const viewCopy={summary:['사업 추진 안내','검토 시기·대상과 준비할 제출서류를 확인하세요.'],review:['검토 대상 확인','사업 정보와 실제 과업을 입력해 검토 대상 여부를 확인하세요.'],files:['제출서류 준비','제출서류를 확인하고 HWPX·PDF 파일을 선택하세요.']}[previewView];
+ const title='<header class="work-page-heading"><h1>'+viewCopy[0]+'</h1><p>'+viewCopy[1]+'</p></header>';
  const navigation='<nav class="preview-views" aria-label="업무 안내 보기"><button type="button" data-action="preview-summary" aria-pressed="'+(previewView==='summary')+'" aria-controls="preview-panel">요약 설명</button><button type="button" data-action="preview-review" aria-pressed="'+(previewView==='review')+'" aria-controls="preview-panel">대상 검토</button><button type="button" data-action="preview-files" aria-pressed="'+(previewView==='files')+'" aria-controls="preview-panel">제출서류 검수(추가중)</button></nav>';
- if(previewView==='files')return title+navigation+renderDocumentReview(source);
- if(previewView==='summary')return title+navigation+'<div id="preview-panel"><section class="preview-summary" aria-label="요약 설명">'+overview+'</section><section class="preview-start" aria-label="대상 검토 시작"><div><h2>우리 사업도 검토 대상일까요?</h2><p>사업 정보와 과업을 확인해 대상 여부를 안내해 드립니다.</p></div><button type="button" class="button primary" data-action="preview-review">대상 검토</button></section><div class="preview-references">'+references+'</div></div>';
+ $('#page-header').innerHTML=title+navigation;
+ if(previewView==='files')return renderDocumentReview(source);
+ if(previewView==='summary')return '<div id="preview-panel"><section class="preview-summary" aria-label="요약 설명">'+overview+'</section><section class="preview-start" aria-label="대상 검토 시작"><div><h2>우리 사업도 검토 대상일까요?</h2><p>사업 정보와 과업을 확인해 대상 여부를 안내해 드립니다.</p></div><button type="button" class="button primary" data-action="preview-review">대상 검토</button></section><div class="preview-references">'+references+'</div></div>';
  let rest=stage===0?html.replace(match[0],''):html;
  if(stage===0){
   rest=rest.replace(/<details\b[\s\S]*?<\/details>/g,'').replace(/<div class="basic-section-heading">[\s\S]*?<\/div>/,'');
@@ -127,7 +129,7 @@ function workPage(html,stage){
   rest=rest.replace(/<h2>사업 기본 정보<\/h2>|<h2>사업 정보를 입력해 주세요<\/h2>/g,'<h3>사업 정보를 입력해 주세요</h3>');
  }
  rest=rest.replace(/<h1>/g,'<h3 class="stage-title">').replace(/<\/h1>/g,'</h3>');
- return title+navigation+'<section id="preview-panel" class="entry-work preview-review" aria-label="대상 검토"><div class="preview-review-caption"><strong>대상 검토</strong><span>입력 내용은 요약 설명을 오가도 유지됩니다.</span></div>'+rest+'</section>';
+ return '<section id="preview-panel" class="entry-work preview-review" aria-label="대상 검토"><div class="preview-review-caption"><strong>대상 검토</strong><span>입력 내용은 요약 설명을 오가도 유지됩니다.</span></div>'+rest+'</section>';
 }
 
 function render(focus=false){

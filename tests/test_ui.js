@@ -6,7 +6,7 @@ assert.ok(!/<script\s+src=/.test(html));assert.ok(!/<link\s+rel="stylesheet"/.te
 let downloads=0,fetches=0;const savedBlobs=[],savedNames=[];
 const events={},appEvents={};
 const element=(id)=>({id,innerHTML:'',attributes:{},setAttribute(k,v){this.attributes[k]=v;},focus(){},addEventListener(type,fn){(id==='app'?appEvents:events)[id+':'+type]=fn;},classList:{toggle(){}}});
-const elements=Object.fromEntries(['app','steps','main','reset','tab-budget','tab-sw','tab-consult','sidebar-title','sidebar-sub','current-work-label','budget-side-note'].map(id=>['#'+id,element(id)]));
+const elements=Object.fromEntries(['app','steps','main','reset','tab-budget','tab-sw','tab-consult','sidebar-title','sidebar-sub','current-work-label','budget-side-note','page-header'].map(id=>['#'+id,element(id)]));
 const document={querySelector(s){if(elements[s])return elements[s];if(elements['#app'].innerHTML.includes(`id="${s.slice(1)}"`))return element(s.slice(1));return null;},querySelectorAll(){return [];},addEventListener(type,fn){events[type]=fn;},createElement(){return {click(){downloads++;savedNames.push(this.download);},remove(){}};},body:{append(){}},activeElement:null};
 const ctx=vm.createContext({document,window:{location:{protocol:'file:'},scrollX:0,scrollY:0,scrollTo({top=this.scrollY,left=this.scrollX}){this.scrollY=top;this.scrollX=left;},addEventListener(){}},console,TextEncoder,TextDecoder,Blob,atob,Intl,URL:{createObjectURL(blob){savedBlobs.push(blob);return 'blob:example';},revokeObjectURL(){}},setTimeout(){return 1;},clearTimeout(){},confirm(){return true;},fetch(){fetches++;throw Error('Network must not be called.');}});
 for(const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g)){
@@ -40,7 +40,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  assert.equal(elements['#tab-budget'].attributes['aria-selected'],'false');
  assert.equal(elements['#main'].attributes['aria-labelledby'],'tab-consult');
  assert.equal(elements['#reset'].hidden,false);
- assert.ok(elements['#app'].innerHTML.includes('정보화사업 사전협의'));
+ assert.equal(elements['#current-work-label'].textContent,'정보화사업 사전협의');
  assert.ok(elements['#app'].innerHTML.includes('정보화 신규사업 또는 1억원 이상 계속사업'));
  assert.ok(elements['#app'].innerHTML.includes('제13조 (사전협의 신청)'));
  assert.ok(elements['#app'].innerHTML.includes('기관 제출 안내'));
@@ -70,7 +70,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
 
 
  await run("act('switch-work','sw')");
- assert.ok(elements['#app'].innerHTML.includes('SW사업 과업심의'));
+ assert.equal(elements['#current-work-label'].textContent,'SW사업 과업심의');
  assert.equal(elements['#tab-sw'].attributes['aria-selected'],'true');
  assert.equal(elements['#reset'].hidden,false);
  assert.ok(elements['#app'].innerHTML.includes('요약 설명'));
@@ -163,7 +163,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  await submit();assert.equal(run('swState.result.status'),'excluded');
  assert.ok(!elements['#app'].innerHTML.includes('준비 서류 및 양식 다운로드'));
  // 요약은 검토 진행 중에도 열 수 있고 원본 양식을 받을 수 있어야 한다.
- assert.ok(elements['#app'].innerHTML.includes('data-action="preview-summary"'));
+ assert.ok(elements['#page-header'].innerHTML.includes('data-action="preview-summary"'));
  assert.ok(elements['#app'].innerHTML.includes('aria-label="대상 검토"'));
  await run("swAction('back')");assert.equal(run('swState.step'),1);
  const previousDownloads=downloads;await run("swAction('download-form','request')");

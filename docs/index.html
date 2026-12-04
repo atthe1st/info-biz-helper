@@ -291,7 +291,7 @@ a.button.summary-download{text-decoration:none}
 
 /* 요약 설명을 기본으로 표시하는 공통 업무 화면 */
 .layout{max-width:1160px;padding-top:26px;gap:18px}
-.layout:has(#main[data-preview-view=summary])>.sidebar{display:none}
+#main[data-preview-view=summary]>.sidebar{display:none}
 .work-page-heading{margin-bottom:22px}
 .work-page-heading h1{font-size:1.65rem;margin:0 0 8px}
 .work-page-heading p{margin:0;color:var(--muted);font-size:.9375rem}
@@ -489,7 +489,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(max-width:600px){.topbar .brand-title{font-size:1.55rem;max-width:210px}}
 
 /* 제출서류 검수: 파일 목록 선택만 제공하는 준비 화면 */
-.layout:has(#main[data-preview-view=files])>.sidebar{display:none}
+#main[data-preview-view=files]>.sidebar{display:none}
 .preview-views{flex-wrap:wrap}.preview-views button{width:auto;min-width:160px}
 .document-review{width:100%;max-width:1040px;margin:0 auto}
 .review-coming{display:flex;align-items:center;gap:10px;margin-bottom:12px}.review-coming h2{margin:0}
@@ -517,6 +517,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .review-required-list li::marker{font-weight:700}
 .review-required-list .hint{margin-bottom:0}
 @media(max-width:600px){.review-required-docs{padding:15px}.file-picker-control{padding:10px}.file-selection-status{flex-basis:100%}}
+
+/* 메뉴·설명 위치는 공통 헤더로 고정하고 진행 표시는 검토 본문 앞에 배치 */
+#page-header{width:100%}
+#page-header .work-page-heading h1{min-height:1.4em}
+#page-header .work-page-heading p{min-height:1.5em;line-height:1.5}
+#page-header .preview-views>button{min-height:52px}
+#main>.sidebar{margin:0 0 22px;position:static}
+@media(max-width:760px){#page-header .work-page-heading p{min-height:3em}#main>.sidebar{margin-bottom:18px}}
 
 </style>
   <script>
@@ -995,10 +1003,12 @@ function workPage(html,stage){
  const overview=match[0].replace(/aria-labelledby="[^"]*"/,'aria-label="업무 요약"').replace(/<div class="intro-heading">[\s\S]*?<\/div>/,'');
  const references=[...source.replace(match[0],'').matchAll(/<details\b[\s\S]*?<\/details>/g)].map(m=>m[0]).join('');
  $('#main').setAttribute('data-preview-view',previewView);
- const title='<header class="work-page-heading"><h1>'+esc(workLabels[activeWork])+'</h1><p>정보화사업 추진에 필요한 안내와 대상 검토를 한곳에서 확인하세요.</p></header>';
+ const viewCopy={summary:['사업 추진 안내','검토 시기·대상과 준비할 제출서류를 확인하세요.'],review:['검토 대상 확인','사업 정보와 실제 과업을 입력해 검토 대상 여부를 확인하세요.'],files:['제출서류 준비','제출서류를 확인하고 HWPX·PDF 파일을 선택하세요.']}[previewView];
+ const title='<header class="work-page-heading"><h1>'+viewCopy[0]+'</h1><p>'+viewCopy[1]+'</p></header>';
  const navigation='<nav class="preview-views" aria-label="업무 안내 보기"><button type="button" data-action="preview-summary" aria-pressed="'+(previewView==='summary')+'" aria-controls="preview-panel">요약 설명</button><button type="button" data-action="preview-review" aria-pressed="'+(previewView==='review')+'" aria-controls="preview-panel">대상 검토</button><button type="button" data-action="preview-files" aria-pressed="'+(previewView==='files')+'" aria-controls="preview-panel">제출서류 검수(추가중)</button></nav>';
- if(previewView==='files')return title+navigation+renderDocumentReview(source);
- if(previewView==='summary')return title+navigation+'<div id="preview-panel"><section class="preview-summary" aria-label="요약 설명">'+overview+'</section><section class="preview-start" aria-label="대상 검토 시작"><div><h2>우리 사업도 검토 대상일까요?</h2><p>사업 정보와 과업을 확인해 대상 여부를 안내해 드립니다.</p></div><button type="button" class="button primary" data-action="preview-review">대상 검토</button></section><div class="preview-references">'+references+'</div></div>';
+ $('#page-header').innerHTML=title+navigation;
+ if(previewView==='files')return renderDocumentReview(source);
+ if(previewView==='summary')return '<div id="preview-panel"><section class="preview-summary" aria-label="요약 설명">'+overview+'</section><section class="preview-start" aria-label="대상 검토 시작"><div><h2>우리 사업도 검토 대상일까요?</h2><p>사업 정보와 과업을 확인해 대상 여부를 안내해 드립니다.</p></div><button type="button" class="button primary" data-action="preview-review">대상 검토</button></section><div class="preview-references">'+references+'</div></div>';
  let rest=stage===0?html.replace(match[0],''):html;
  if(stage===0){
   rest=rest.replace(/<details\b[\s\S]*?<\/details>/g,'').replace(/<div class="basic-section-heading">[\s\S]*?<\/div>/,'');
@@ -1006,7 +1016,7 @@ function workPage(html,stage){
   rest=rest.replace(/<h2>사업 기본 정보<\/h2>|<h2>사업 정보를 입력해 주세요<\/h2>/g,'<h3>사업 정보를 입력해 주세요</h3>');
  }
  rest=rest.replace(/<h1>/g,'<h3 class="stage-title">').replace(/<\/h1>/g,'</h3>');
- return title+navigation+'<section id="preview-panel" class="entry-work preview-review" aria-label="대상 검토"><div class="preview-review-caption"><strong>대상 검토</strong><span>입력 내용은 요약 설명을 오가도 유지됩니다.</span></div>'+rest+'</section>';
+ return '<section id="preview-panel" class="entry-work preview-review" aria-label="대상 검토"><div class="preview-review-caption"><strong>대상 검토</strong><span>입력 내용은 요약 설명을 오가도 유지됩니다.</span></div>'+rest+'</section>';
 }
 
 function render(focus=false){
@@ -1122,13 +1132,14 @@ start();
     <button type="button" role="tab" id="tab-consult" data-work="consult" aria-selected="false" aria-controls="main" tabindex="-1"><span class="work-tab-number">3</span>정보화사업 사전협의</button>
   </nav>
   <div class="layout">
+    <main id="main" role="tabpanel" aria-labelledby="tab-budget" tabindex="-1"><div id="page-header"></div>
     <aside class="sidebar" aria-label="작성 진행 상황">
       <p class="sidebar-sub" id="sidebar-sub">현재 진행 단계</p>
       <ol id="steps" aria-label="현재 진행 단계"></ol>
       <button type="button" class="text-button" id="reset">새로 시작하기</button>
       <p class="progress-hint" id="progress-hint"></p>
     </aside>
-    <main id="main" role="tabpanel" aria-labelledby="tab-budget" tabindex="-1"><div id="app"><div class="card"><h1>도우미 파일을 확인해 주세요.</h1><p>정상적으로 준비되면 사업 입력 화면이 표시됩니다.</p><p>이 안내가 계속 보이면 상위 폴더의 <strong>광진구_정보화사업_관리_도우미.html</strong>을 최신 Edge 또는 Chrome에서 열어 주세요. 단일 HTML 파일에는 필요한 양식과 기능이 모두 포함되어 있습니다.</p><p>static/index.html을 사용하는 경우 같은 폴더의 app.js, offline.js, template-data.js, style.css가 모두 있어야 합니다.</p><noscript><p>브라우저에서 JavaScript를 사용할 수 있어야 합니다.</p></noscript></div></div></main>
+    <div id="app"><div class="card"><h1>도우미 파일을 확인해 주세요.</h1><p>정상적으로 준비되면 사업 입력 화면이 표시됩니다.</p><p>이 안내가 계속 보이면 상위 폴더의 <strong>광진구_정보화사업_관리_도우미.html</strong>을 최신 Edge 또는 Chrome에서 열어 주세요. 단일 HTML 파일에는 필요한 양식과 기능이 모두 포함되어 있습니다.</p><p>static/index.html을 사용하는 경우 같은 폴더의 app.js, offline.js, template-data.js, style.css가 모두 있어야 합니다.</p><noscript><p>브라우저에서 JavaScript를 사용할 수 있어야 합니다.</p></noscript></div></div></main>
   </div>
   <footer class="page-footer">광진구 정보화사업 관리 도우미 · 로컬 시범 버전 <span>예산타당성 검토 · SW사업 과업심의 · 정보화사업 사전협의</span></footer>
 </body>

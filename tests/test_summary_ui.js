@@ -6,7 +6,7 @@ assert.ok(!/<script\s+src=/.test(html));assert.ok(!/<link\s+rel="stylesheet"/.te
 let downloads=0,fetches=0;const savedBlobs=[],savedNames=[];
 const events={},appEvents={};
 const element=(id)=>({id,innerHTML:'',attributes:{},setAttribute(k,v){this.attributes[k]=v;},focus(){},addEventListener(type,fn){(id==='app'?appEvents:events)[id+':'+type]=fn;},classList:{toggle(){}}});
-const elements=Object.fromEntries(['app','steps','main','reset','tab-budget','tab-sw','tab-consult','sidebar-title','sidebar-sub','current-work-label','budget-side-note','progress-hint'].map(id=>['#'+id,element(id)]));
+const elements=Object.fromEntries(['app','steps','main','reset','tab-budget','tab-sw','tab-consult','sidebar-title','sidebar-sub','current-work-label','budget-side-note','page-header','progress-hint'].map(id=>['#'+id,element(id)]));
 const document={querySelector(s){if(elements[s])return elements[s];if(elements['#app'].innerHTML.includes(`id="${s.slice(1)}"`))return element(s.slice(1));return null;},querySelectorAll(){return [];},addEventListener(type,fn){events[type]=fn;},createElement(){return {click(){downloads++;savedNames.push(this.download);},remove(){}};},body:{append(){}},activeElement:null};
 const ctx=vm.createContext({document,window:{location:{protocol:'file:'},scrollX:0,scrollY:0,scrollTo({top=this.scrollY,left=this.scrollX}){this.scrollY=top;this.scrollX=left;},addEventListener(){}},console,TextEncoder,TextDecoder,Blob,atob,Intl,URL:{createObjectURL(blob){savedBlobs.push(blob);return 'blob:example';},revokeObjectURL(){}},setTimeout(){return 1;},clearTimeout(){},confirm(){return true;},fetch(){fetches++;throw Error('Network must not be called.');}});
 for(const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g)){
@@ -22,11 +22,14 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  for(const work of ['budget','sw','consult']){
   await run("act('switch-work','"+work+"')");
   assert.equal(elements['#main'].attributes['data-preview-view'],'summary');
+  assert.ok(elements['#page-header'].innerHTML.includes('<h1>사업 추진 안내</h1>'));
+  assert.ok(!elements['#page-header'].innerHTML.includes('정보화사업 추진에 필요한 안내와 대상 검토를 한곳에서'));
   assert.ok(!elements['#app'].innerHTML.includes('<form'));
   const wizardKey={budget:'state',sw:'swState',consult:'consultState'}[work],wizardBeforeFiles=run('JSON.stringify('+wizardKey+')');
   await run("act('preview-files')");
   assert.equal(elements['#main'].attributes['data-preview-view'],'files');
-  assert.ok(elements['#app'].innerHTML.includes('제출서류 검수(추가중)'));
+  assert.ok(elements['#page-header'].innerHTML.includes('<h1>제출서류 준비</h1>'));
+  assert.ok(elements['#page-header'].innerHTML.includes('제출서류 검수(추가중)'));
   assert.ok(elements['#app'].innerHTML.includes('data-review-file-input="true"'));
   assert.ok(elements['#app'].innerHTML.includes('준비할 제출서류'));
   const reviewDocs=elements['#app'].innerHTML.match(/class="review-required-list">([\s\S]*?)<\/div><\/section>/)[1];
@@ -92,6 +95,8 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
    assert.equal(detail.open,true);assert.equal(scrolled,true);
    assert.equal(elements['#app'].innerHTML,beforeJump);
    assert.equal(elements['#main'].attributes['data-preview-view'],'summary');
+  assert.ok(elements['#page-header'].innerHTML.includes('<h1>사업 추진 안내</h1>'));
+  assert.ok(!elements['#page-header'].innerHTML.includes('정보화사업 추진에 필요한 안내와 대상 검토를 한곳에서'));
    delete elements['#'+detailsId];delete elements['#'+titleId];
    if(work==='consult')for(const text of ['1억원 미만인 계속사업','SW 개발비가 2억원 미만','해당 연도에 신규로 정보화를 추진하는 사업','노후장비 교체'])assert.ok(elements['#app'].innerHTML.includes(text));
   }
@@ -100,6 +105,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   assert.equal(downloads,count+1);
   await run("act('preview-review')");
   assert.equal(elements['#main'].attributes['data-preview-view'],'review');
+  assert.ok(elements['#page-header'].innerHTML.includes('<h1>검토 대상 확인</h1>'));
   const progressMarkup=elements['#steps'].innerHTML;
   assert.ok(!progressMarkup.includes('<button'));
   assert.ok(!progressMarkup.includes('data-step='));
