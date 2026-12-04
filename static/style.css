@@ -272,3 +272,78 @@ fieldset{min-width:0;margin-bottom:15px}
 .request-paper,.request-budget-scroll,.review-table-wrap{position:relative}
 
 a.button.summary-download{text-decoration:none}
+
+.exclusion-shortcut{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:.875rem;color:var(--muted)}
+.exclusion-shortcut .button{background:white;color:var(--navy);border:1px solid #a9bac9;min-height:36px;font-weight:700}
+.excluded-title,.excluded-businesses{color:#b42318}
+.excluded-title{font-size:1rem;margin:18px 0 10px;scroll-margin-top:100px}
+.excluded-businesses{line-height:1.65}
+.excluded-businesses li+li{margin-top:7px}
+
+/* 요약 설명을 기본으로 표시하는 공통 업무 화면 */
+.layout{max-width:1160px;padding-top:26px;gap:18px}
+.layout:has(#main[data-preview-view=summary])>.sidebar{display:none}
+.work-page-heading{margin-bottom:22px}
+.work-page-heading h1{font-size:1.65rem;margin:0 0 8px}
+.work-page-heading p{margin:0;color:var(--muted);font-size:.9375rem}
+.preview-views{display:flex;gap:8px;border-bottom:1px solid #cbd7e1;margin-bottom:22px;padding:0 0 10px;position:sticky;top:0;background:var(--bg,#f3f6fa);z-index:4}
+.preview-views button{width:160px;justify-content:center;padding:12px 25px;border-radius:8px;min-height:46px;background:white;color:var(--muted);border:1px solid #cfdae4;font-weight:700;font-size:1rem}
+.preview-views button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:white;box-shadow:0 2px 6px #132c4818}
+.preview-views button:hover{border-color:var(--green)}
+.preview-summary .budget-intro{padding:24px 28px;margin:0 0 18px;border:1px solid #bfd2df;border-top:4px solid var(--green);border-radius:14px}
+.preview-summary .intro-facts{margin:0}
+.preview-summary .intro-facts>div{grid-template-columns:110px minmax(0,1fr);gap:20px;padding:17px 0}
+.preview-summary .intro-facts>div:first-child{border-top:0;padding-top:0}
+.preview-summary .intro-facts>div:last-child{padding-bottom:0}
+.preview-summary .intro-facts dt{color:var(--navy);font-size:.9375rem}
+.preview-summary .intro-facts dd{min-width:0}
+.preview-summary .intro-facts li+li{margin-top:8px}
+.preview-summary .intro-source{margin-top:18px;padding-top:13px}
+.preview-summary .summary-download{margin-left:10px}
+.preview-start{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#e9f5f1;border:1px solid #bdddd0;border-radius:12px;padding:21px 26px;margin-bottom:18px}
+.preview-start h2{font-size:1.1rem;margin:0 0 6px}
+.preview-start p{color:#496c67;font-size:.9375rem;margin:0}
+.preview-start .button{min-width:148px;flex-shrink:0;min-height:48px}
+.preview-references{display:grid;gap:9px}
+.preview-references details{margin:0;background:transparent;padding:13px 18px}
+.preview-references summary{font-size:.9375rem}
+.preview-review{width:100%;max-width:none;margin:0 auto}
+.preview-review-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.preview-review-caption strong{font-size:1.15rem}
+.preview-review-caption span{font-size:.875rem;color:var(--muted)}
+.preview-review>.phase-selector{padding:17px 20px}
+.preview-review .card{padding:24px}
+.preview-review .card-head h3{font-size:1.15rem}
+.preview-review textarea{height:105px;min-height:105px}
+.preview-review .notice.mint{font-size:.875rem}
+.preview-review .notice.mint strong{display:none}
+@media(max-width:760px){
+ .layout{padding:18px 16px 24px}.work-page-heading h1{font-size:1.35rem}
+ .work-page-heading p{font-size:.875rem}.preview-views{margin-bottom:16px;padding-top:6px}
+ .preview-views button{flex:1;padding:11px 14px}
+ .preview-summary .budget-intro{padding:18px}
+ .preview-summary .intro-facts>div{grid-template-columns:1fr;gap:7px;padding:15px 0}
+ .preview-summary .intro-facts dd{margin:0}
+ .preview-start{align-items:stretch;flex-direction:column;padding:18px;gap:16px}
+ .preview-start .button{width:100%}
+ .preview-review .card{padding:18px}
+ .preview-review-caption{align-items:flex-start;flex-direction:column;gap:5px}
+}
+
+/* 업무별 표·검토 영역의 공통 너비와 상단 메뉴 정렬 */
+.layout main,.layout>.sidebar{width:100%;max-width:1040px;margin-left:auto;margin-right:auto}
+.work-tabs{width:100%;max-width:1088px;margin-left:auto;margin-right:auto;padding:10px 24px 0;justify-content:center;gap:12px}
+.work-tabs>button{flex:1 1 0;min-width:0;max-width:none;justify-content:center;min-height:52px;text-align:center;padding:12px 14px}
+.preview-summary,.preview-review,.preview-start,.preview-references{width:100%;box-sizing:border-box}
+.preview-review .card,.preview-summary .budget-intro{border-radius:14px}
+@media(min-width:1024px){
+ .preview-summary .intro-facts>div:nth-child(1){min-height:80px}
+ .preview-summary .intro-facts>div:nth-child(2){min-height:88px}
+ .preview-summary .intro-facts>div:nth-child(3){min-height:260px}
+ .preview-summary .intro-facts>div{align-content:start}
+}
+@media(max-width:760px){
+ .work-tabs{max-width:100%;padding:8px 16px 0;justify-content:flex-start;gap:8px}
+ .work-tabs>button{flex:0 0 auto;min-width:190px;min-height:48px;white-space:nowrap;padding:11px 14px}
+ .preview-views button{width:auto}
+}

@@ -18,7 +18,11 @@ events.DOMContentLoaded();
 const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({preventDefault(){}});
 (async()=>{
  run('Math.random=()=>0');
- assert.ok(elements['#app'].innerHTML.includes('사업 정보를 입력해 주세요'));
+ assert.ok(elements['#app'].innerHTML.includes('우리 사업도 검토 대상일까요?'));
+ const beforeBodyClick=elements['#app'].innerHTML;
+ events.click({target:{closest(selector){return selector.split(',').includes('[data-work]')?{dataset:{work:'budget'}}:null;}}});
+ assert.equal(elements['#app'].innerHTML,beforeBodyClick,'본문 클릭은 업무 탭 전환이 아닙니다.');
+
  assert.ok(elements['#app'].innerHTML.includes('예산 편성 전 (8~9월경)'));
  assert.ok(elements['#app'].innerHTML.includes('예산이 수반되는 모든 정보화사업'));
  assert.ok(elements['#app'].innerHTML.includes('사업계획서 또는 사업설명서'));
@@ -36,7 +40,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  assert.equal(elements['#tab-budget'].attributes['aria-selected'],'false');
  assert.equal(elements['#main'].attributes['aria-labelledby'],'tab-consult');
  assert.equal(elements['#reset'].hidden,false);
- assert.ok(elements['#app'].innerHTML.includes('3. 정보화사업 사전협의'));
+ assert.ok(elements['#app'].innerHTML.includes('정보화사업 사전협의'));
  assert.ok(elements['#app'].innerHTML.includes('정보화 신규사업 또는 1억원 이상 계속사업'));
  assert.ok(elements['#app'].innerHTML.includes('제13조 (사전협의 신청)'));
  assert.ok(elements['#app'].innerHTML.includes('기관 제출 안내'));
@@ -46,6 +50,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
   assert.ok(Buffer.from(await savedBlobs[savedBlobs.length-1].arrayBuffer()).equals(fs.readFileSync(path.join(root,'assets',file))));
  }
  assert.equal(downloads,4);
+ await run("act('preview-review')");
  run('window.scrollY=690');await run("consultAction('sample')");assert.equal(run('window.scrollY'),690);
  await submit();assert.equal(run('consultState.step'),1);
  await submit();assert.equal(run('consultState.step'),1);assert.ok(elements['#app'].innerHTML.includes('전체 사업 내용과 선택한 답변'));
@@ -65,7 +70,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
 
 
  await run("act('switch-work','sw')");
- assert.ok(elements['#app'].innerHTML.includes('2. SW사업 과업심의'));
+ assert.ok(elements['#app'].innerHTML.includes('SW사업 과업심의'));
  assert.equal(elements['#tab-sw'].attributes['aria-selected'],'true');
  assert.equal(elements['#reset'].hidden,false);
  assert.ok(elements['#app'].innerHTML.includes('요약 설명'));
@@ -79,6 +84,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  assert.ok(Buffer.from(await savedBlobs[1].arrayBuffer()).equals(fs.readFileSync(path.join(root,'assets/sw-impact-assessment.hwp'))));
  downloads=0;savedBlobs.length=0;savedNames.length=0;
 
+ await run("act('preview-review')");
  run('window.scrollY=640;window.scrollX=12');await run("swAction('sample')");assert.equal(run('window.scrollY'),640);assert.equal(run('window.scrollX'),12);await submit();assert.equal(run('swState.step'),1);
  await submit();assert.equal(run('swState.step'),1);assert.ok(elements['#app'].innerHTML.includes('사업 전체의 과업을 확인'));
  appEvents['app:change']({target:{type:'checkbox',checked:true,dataset:{swField:'answers.confirmed'}}});
@@ -104,6 +110,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  assert.ok(elements['#app'].innerHTML.includes('예산 편성 전 (8~9월경)'));
  assert.equal(elements['#tab-budget'].attributes['aria-selected'],'true');
 
+ await run("act('preview-review')");
  run('window.scrollY=720;loadSample()');assert.equal(run('window.scrollY'),720);await submit();assert.equal(run('state.step'),1);
  // 사용자가 확인하지 않으면 네트워크 오류 대신 입력 안내가 표시되어야 한다.
  await submit();assert.equal(run('state.step'),1);assert.ok(elements['#app'].innerHTML.includes('사업 전체를 설명하는지 확인'));
@@ -118,6 +125,7 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  assert.equal(run('JSON.stringify(state)'),savedBudget);assert.equal(run('JSON.stringify(swState)'),savedSW);
 
 
+ await run("act('preview-review')");
  assert.ok(elements['#app'].innerHTML.includes('정보화사업 예산타당성 검토요청서'));
  assert.ok(elements['#app'].innerHTML.includes('1. 사업개요'));
  assert.ok(elements['#app'].innerHTML.includes('2. 정보화사업 추진내용'));
@@ -150,26 +158,31 @@ const run=code=>vm.runInContext(code,ctx),submit=()=>appEvents['app:submit']({pr
  assert.ok(elements['#app'].innerHTML.includes('HWPX 초안을 생성했습니다'));
  run('state=initial();state.basic={name:"사무기기 구매",amount:"1000",description:"컴퓨터 구매"};state.answers={scope:"yes",kinds:["office_hw"],confirmed:true};state.step=1');await submit();assert.equal(run('state.result.status'),'excluded');assert.ok(!elements['#app'].innerHTML.includes('요청서 작성하기'));
  await run("act('switch-work','sw')");
+ await run("act('preview-review')");
  run('swState=GwangjinSW.initial();swState.basic={name:"단순 장비 구매",description:"SW 과업 없는 장비 도입",amount:""};swState.answers={phase:"before",scope:"yes",kinds:["hardware"],confirmed:true};swState.step=1');
  await submit();assert.equal(run('swState.result.status'),'excluded');
  assert.ok(!elements['#app'].innerHTML.includes('최종 확인 후 양식 다운로드'));
  // 요약은 검토 진행 중에도 열 수 있고 원본 양식을 받을 수 있어야 한다.
- assert.ok(elements['#app'].innerHTML.includes('work-summary-collapsed'));
- assert.ok(elements['#app'].innerHTML.includes('id="review-heading">대상 검토'));
+ assert.ok(elements['#app'].innerHTML.includes('data-action="preview-summary"'));
+ assert.ok(elements['#app'].innerHTML.includes('aria-label="대상 검토"'));
  await run("swAction('back')");assert.equal(run('swState.step'),1);
  const previousDownloads=downloads;await run("swAction('download-form','request')");
  assert.equal(downloads,previousDownloads+1);assert.equal(run('swState.step'),1);
  for(const work of ['budget','sw','consult']){
   run('state.step=0;swState.step=0;consultState.step=0');await run("act('switch-work','"+work+"')");
-  assert.ok(elements['#app'].innerHTML.includes('id="summary-heading">요약 설명'));
-  assert.ok(elements['#app'].innerHTML.includes('id="review-heading">대상 검토'));
+  assert.equal(elements['#main'].attributes['data-preview-view'],'summary');
+  assert.ok(!elements['#app'].innerHTML.includes('<form'));
+  await run("act('preview-review')");
+  assert.ok(elements['#app'].innerHTML.includes('aria-label="대상 검토"'));
  }
  // 난수 구간별로 세 탭의 예시 3종을 모두 선택하여 후속 판별·작성도 확인한다.
  for(const work of ['budget','sw','consult']){
   await run("act('switch-work','"+work+"')");
+  const overviewFacts=elements['#app'].innerHTML.match(/<dl class="intro-facts">[\s\S]*?<\/dl>/)[0];
+  await run("act('preview-review')");
   assert.ok(elements['#app'].innerHTML.includes('>샘플(예시) 자료 입력</button>'));
   assert.ok(!elements['#app'].innerHTML.includes('가명 예제로 체험'));
-  const facts=elements['#app'].innerHTML.match(/<dl class="intro-facts">[\s\S]*?<\/dl>/)[0];
+  const facts=overviewFacts;
   assert.deepEqual([...facts.matchAll(/<dt>(.*?)<\/dt>/g)].map(m=>m[1]),['검토시기','검토대상','제출서류']);
   const sampleNames=new Set();
   for(const random of [0,0.5,0.999999]){
